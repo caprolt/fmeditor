@@ -1220,9 +1220,20 @@ public class frmClub : Form
   {
     this.InitializeComponent();
     this.cClub = club;
+    
+    // Handle DataError events when FM process closes
+    this.dgvPlayerList.DataError += DataGridView_DataError;
+    this.dgvKitRecords.DataError += DataGridView_DataError;
+    
     this.RefreshControls();
     this.SquadContext();
     this.getStadium();
+  }
+
+  private void DataGridView_DataError(object sender, DataGridViewDataErrorEventArgs e)
+  {
+    // Suppress the error when FM2014 closes - just show empty/default values
+    e.ThrowException = false;
   }
 
   public void RefreshControls()

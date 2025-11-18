@@ -200,10 +200,17 @@ public static class MainProcess
 
   public static DateTime ReadDate(int Address)
   {
-    int num = (int) MainProcess.ReadShort(Address);
-    DateTime dateTime = new DateTime((int) MainProcess.ReadShort(Address + 2), 1, 1);
-    dateTime = dateTime.AddDays((double) num);
-    return dateTime;
+    try
+    {
+      int num = (int) MainProcess.ReadShort(Address);
+      DateTime dateTime = new DateTime((int) MainProcess.ReadShort(Address + 2), 1, 1);
+      dateTime = dateTime.AddDays((double) num);
+      return dateTime;
+    }
+    catch
+    {
+      return DateTime.Now;
+    }
   }
 
   public static void WriteDate(int Address, DateTime Value)
@@ -429,10 +436,17 @@ public static class MainProcess
 
   public static int ReadInt(int Address)
   {
-    byte[] lpBuffer = new byte[4];
-    if (!MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) Address, lpBuffer, 4, out int _))
-      throw new Exception("Could not read from memory!");
-    return BitConverter.ToInt32(lpBuffer, 0);
+    try
+    {
+      byte[] lpBuffer = new byte[4];
+      if (!MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) Address, lpBuffer, 4, out int _))
+        throw new Exception("Could not read from memory!");
+      return BitConverter.ToInt32(lpBuffer, 0);
+    }
+    catch
+    {
+      return 0;
+    }
   }
 
   public static bool WriteInt(int Address, int Value)
@@ -443,9 +457,16 @@ public static class MainProcess
 
   public static short ReadShort(int Address)
   {
-    byte[] lpBuffer = new byte[2];
-    MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) Address, lpBuffer, 2, out int _);
-    return BitConverter.ToInt16(lpBuffer, 0);
+    try
+    {
+      byte[] lpBuffer = new byte[2];
+      MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) Address, lpBuffer, 2, out int _);
+      return BitConverter.ToInt16(lpBuffer, 0);
+    }
+    catch
+    {
+      return 0;
+    }
   }
 
   public static bool WriteShort(int Address, short Value)
@@ -456,9 +477,16 @@ public static class MainProcess
 
   public static byte ReadByte(int Address)
   {
-    byte[] lpBuffer = new byte[1];
-    MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) Address, lpBuffer, 1, out int _);
-    return lpBuffer[0];
+    try
+    {
+      byte[] lpBuffer = new byte[1];
+      MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) Address, lpBuffer, 1, out int _);
+      return lpBuffer[0];
+    }
+    catch
+    {
+      return 0;
+    }
   }
 
   public static bool WriteByte(int Address, byte Value)
@@ -469,9 +497,16 @@ public static class MainProcess
 
   public static Color ReadColor(int Address)
   {
-    byte[] lpBuffer = new byte[4];
-    MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) Address, lpBuffer, 4, out int _);
-    return Color.FromArgb((int) lpBuffer[3], (int) lpBuffer[2], (int) lpBuffer[1], (int) lpBuffer[0]);
+    try
+    {
+      byte[] lpBuffer = new byte[4];
+      MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) Address, lpBuffer, 4, out int _);
+      return Color.FromArgb((int) lpBuffer[3], (int) lpBuffer[2], (int) lpBuffer[1], (int) lpBuffer[0]);
+    }
+    catch
+    {
+      return Color.Black;
+    }
   }
 
   public static bool WriteColor(int Address, Color value)
@@ -481,13 +516,20 @@ public static class MainProcess
 
   public static string ReadString(int Address)
   {
-    byte[] lpBuffer = new byte[2];
-    int lpNumberOfBytesRead;
-    MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) (Address + 1), lpBuffer, 2, out lpNumberOfBytesRead);
-    int dwSize = (int) BitConverter.ToInt16(lpBuffer, 0) * 2;
-    byte[] numArray = new byte[dwSize];
-    MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) (Address + 4), numArray, dwSize, out lpNumberOfBytesRead);
-    return Encoding.Unicode.GetString(numArray);
+    try
+    {
+      byte[] lpBuffer = new byte[2];
+      int lpNumberOfBytesRead;
+      MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) (Address + 1), lpBuffer, 2, out lpNumberOfBytesRead);
+      int dwSize = (int) BitConverter.ToInt16(lpBuffer, 0) * 2;
+      byte[] numArray = new byte[dwSize];
+      MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) (Address + 4), numArray, dwSize, out lpNumberOfBytesRead);
+      return Encoding.Unicode.GetString(numArray);
+    }
+    catch
+    {
+      return string.Empty;
+    }
   }
 
   public static bool WriteString(int Address, string Value)
@@ -505,20 +547,34 @@ public static class MainProcess
 
   public static string ReadPersonName(int Address)
   {
-    byte[] lpBuffer = new byte[2];
-    Address = MainProcess.ReadInt(Address + 12);
-    int lpNumberOfBytesRead;
-    MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) (Address + 1), lpBuffer, 2, out lpNumberOfBytesRead);
-    int dwSize = (int) BitConverter.ToInt16(lpBuffer, 0) * 2;
-    byte[] numArray = new byte[dwSize];
-    MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) (Address + 4), numArray, dwSize, out lpNumberOfBytesRead);
-    return Encoding.Unicode.GetString(numArray);
+    try
+    {
+      byte[] lpBuffer = new byte[2];
+      Address = MainProcess.ReadInt(Address + 12);
+      int lpNumberOfBytesRead;
+      MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) (Address + 1), lpBuffer, 2, out lpNumberOfBytesRead);
+      int dwSize = (int) BitConverter.ToInt16(lpBuffer, 0) * 2;
+      byte[] numArray = new byte[dwSize];
+      MainProcess.ReadProcessMemory(MainProcess.GameProcess, (IntPtr) (Address + 4), numArray, dwSize, out lpNumberOfBytesRead);
+      return Encoding.Unicode.GetString(numArray);
+    }
+    catch
+    {
+      return string.Empty;
+    }
   }
 
   public static int ReadBalance(int FinancesAddress)
   {
-    int bits = FinancesAddress & 31 /*0x1F*/;
-    return (int) ~MainProcess.rol(MainProcess.rol((uint) MainProcess.ReadInt(FinancesAddress), bits) ^ 85136142U, 9);
+    try
+    {
+      int bits = FinancesAddress & 31 /*0x1F*/;
+      return (int) ~MainProcess.rol(MainProcess.rol((uint) MainProcess.ReadInt(FinancesAddress), bits) ^ 85136142U, 9);
+    }
+    catch
+    {
+      return 0;
+    }
   }
 
   public static bool WriteBalance(int FinancesAddress, int NewBalance)

@@ -128,6 +128,10 @@ public class frmDebugClub : Form
   public frmDebugClub(Club club)
   {
     this.InitializeComponent();
+    
+    // Handle DataError events when FM process closes
+    this.dgvValues.DataError += DataGridView_DataError;
+    
     this.CClub = club;
     this.propertyGrid1.SelectedObject = (object) this.CClub;
     this.dgvValues.Rows.Add((object) "Clubs", (object) MainProcess.ReadInt(MainProcess.GimmeArray(24)).ToString("x"));
@@ -142,6 +146,12 @@ public class frmDebugClub : Form
       int num = MainProcess.ReadArraySize(MainProcess.GimmeArray(offset));
       this.dgvValues.Rows.Add((object) str, (object) MainProcess.ReadInt(MainProcess.GimmeArray(offset)).ToString("X8"), (object) num);
     }
+  }
+
+  private void DataGridView_DataError(object sender, DataGridViewDataErrorEventArgs e)
+  {
+    // Suppress the error when FM2014 closes - just show empty/default values
+    e.ThrowException = false;
   }
 
   private void numAddress_ValueChanged(object sender, EventArgs e)

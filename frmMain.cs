@@ -68,6 +68,17 @@ public class frmMain : Form
     for (int index = 0; index < this.dgvPeopleList.Columns.Count; ++index)
       this.dgvPeopleList.Columns[index].Visible = Settings.Default.VisiblePersonColumns.Contains(this.dgvPeopleList.Columns[index].DataPropertyName);
     this.dgvStadiums.AutoGenerateColumns = false;
+    
+    // Handle DataError events when FM process closes
+    this.dgvTeamsList.DataError += DataGridView_DataError;
+    this.dgvPeopleList.DataError += DataGridView_DataError;
+    this.dgvStadiums.DataError += DataGridView_DataError;
+  }
+
+  private void DataGridView_DataError(object sender, DataGridViewDataErrorEventArgs e)
+  {
+    // Suppress the error when FM2014 closes - just show empty/default values
+    e.ThrowException = false;
   }
 
   private void btnLoadGame_Click(object sender, EventArgs e)

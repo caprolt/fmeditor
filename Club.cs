@@ -68,7 +68,20 @@ public class Club(int MemoryAddress) : GenericClub(MemoryAddress)
     set => MainProcess.WriteByte(MainProcess.ReadInt(this.memAddress + 132) + 173, value);
   }
 
-  public int Balance => this.Finances.Balance;
+  public int Balance
+  {
+    get
+    {
+      try
+      {
+        return this.Finances.Balance;
+      }
+      catch
+      {
+        return 0;
+      }
+    }
+  }
 
   [Category("Finances")]
   public Finances Finances => new Finances(MainProcess.ReadInt(this.memAddress + 176 /*0xB0*/));

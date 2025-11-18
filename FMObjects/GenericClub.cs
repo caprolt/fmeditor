@@ -24,7 +24,20 @@ public class GenericClub(int MemoryAddress) : GenericObject(MemoryAddress)
 
   [DisplayName("Club Name")]
   [Category("Information")]
-  public override string Name => MainProcess.ReadString(MainProcess.ReadInt(this.memAddress + 104));
+  public override string Name
+  {
+    get
+    {
+      try
+      {
+        return MainProcess.ReadString(MainProcess.ReadInt(this.memAddress + 104));
+      }
+      catch
+      {
+        return "[Game Closed]";
+      }
+    }
+  }
 
   [Category("Details")]
   public short Reputation
